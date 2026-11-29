@@ -12,6 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Extract source code
+        run: |
+          mkdir -p source
+          unzip -o Kodi-Pocket-Server-V1-OneUpload.zip -d source
+          ls -la source
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,16 +37,18 @@ jobs:
           gradle-version: '8.9'
 
       - name: Test HTTP Range
+        working-directory: source
         run: |
           mkdir -p /tmp/range-tests
           javac -d /tmp/range-tests app/src/main/java/com/kodipocket/server/Range.java tests/RangeTest.java
           java -cp /tmp/range-tests com.kodipocket.server.RangeTest
 
       - name: Build APK
+        working-directory: source
         run: gradle --no-daemon :app:assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
           name: Kodi-Pocket-Server-V1-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
